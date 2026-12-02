@@ -698,6 +698,8 @@ class KlipperScreen(Gtk.ApplicationWindow):
     def _menu_go_back(self, widget=None, home=False):
         logging.info(f"#### Menu go {'home' if home else 'back'}")
         self.remove_keyboard()
+        if len(self._cur_panels) <= 1:
+            return
         while len(self._cur_panels) > 1:
             self._remove_current_panel()
             del self._cur_panels[-1]
@@ -1134,7 +1136,7 @@ class KlipperScreen(Gtk.ApplicationWindow):
             self._ws.api.gcode_script("Z_OFFSET_APPLY_ENDSTOP")
             self._ws.api.gcode_script("SAVE_CONFIG")
 
-    def _confirm_send_action(self, widget, text, method, params=None):
+    def _confirm_send_action(self, widget, text, method, params=None, on_confirm=None):
         buttons = [
             {"name": _("Accept"), "response": Gtk.ResponseType.OK, "style": "dialog-info"},
             {"name": _("Cancel"), "response": Gtk.ResponseType.CANCEL, "style": "dialog-error"},
@@ -1161,13 +1163,21 @@ class KlipperScreen(Gtk.ApplicationWindow):
         if self.confirm is not None:
             self.gtk.remove_dialog(self.confirm)
         self.confirm = self.gtk.Dialog(
-            "KlipperScreen", buttons, label, self._confirm_send_action_response, method, params
+            "KlipperScreen",
+            buttons,
+            label,
+            self._confirm_send_action_response,
+            method,
+            params,
+            on_confirm,
         )
 
-    def _confirm_send_action_response(self, dialog, response_id, method, params):
+    def _confirm_send_action_response(self, dialog, response_id, method, params, on_confirm=None):
         self.gtk.remove_dialog(dialog)
         if response_id == Gtk.ResponseType.OK:
             self._send_action(None, method, params)
+            if on_confirm is not None:
+                on_confirm()
 
     def _send_action(self, widget, method, params):
         logging.info(f"{method}: {params}")
@@ -1516,8 +1526,6 @@ class KlipperScreen(Gtk.ApplicationWindow):
     def _key_press_event(self, widget, event):
         keyval_name = Gdk.keyval_name(event.keyval)
         if keyval_name == "Escape":
-            self._menu_go_back(home=True)
-        elif keyval_name == "BackSpace" and len(self._cur_panels) > 1 and self.keyboard is None:
             self.base_panel.back()
 
     def update_size(self, *args):
