@@ -31,7 +31,6 @@ class Printer:
         self.spoolman = False
         self.active_spool_id = None
         self.active_spool = None
-        self.active_spool_checked = False
         self.temp_devices = self.sensors = None
         self.system_info = {}
         self.warnings = []
@@ -57,7 +56,6 @@ class Printer:
         self.save_config_pending = False
         self.active_spool_id = None
         self.active_spool = None
-        self.active_spool_checked = False
 
         for x in self.config.keys():
             # Support for hiding devices by name
@@ -354,9 +352,6 @@ class Printer:
         elif pin in self.config and "value" in self.config[pin]:
             return self.config[pin]["value"]
         return 0
-
-    def get_temp_store_devices(self):
-        return list(self.tempstore)
 
     def device_has_target(self, device):
         return device in self.data and "target" in self.data[device]
